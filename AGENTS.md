@@ -16,5 +16,8 @@ Standalone Lean 4 formal forecast-verification library and Python walk-forward e
 - **Verify Lean self-test:** `./lean/.lake/build/bin/market-prob-verify --self-test`
 - **Sync Python env:** `uv sync --extra dev`
 - **Run tests & lint:** `uv run pytest -v` and `uv run ruff check src tests`
-- **Run empirical audit:** `uv run mpl audit --data-source postgres --targets all --out-dir reports/initial-audit` (or `--data-source csv --csv-dir <path>`)
-- **Project docs:** `README.md`, `docs/FEATURES.md`, `BACKLOG.md`
+- **Run empirical audits:**
+  - Daily EOD: `uv run mpl audit --data-source postgres --targets all --out-dir reports/initial-audit`
+  - 5-day regime analogs: `uv run mpl audit-analogs --data-source postgres --out-dir reports/analog-audit`
+  - Pre-market (`< 08:45 ET`): `uv run mpl audit-premarket --data-source postgres --premarket-csv data/cache/premarket_0845.csv --targets all --out-dir reports/premarket-audit`
+- **Project docs:** `README.md`, `docs/FEATURES.md`, `docs/EMPIRICAL_FINDINGS.md`, `BACKLOG.md`

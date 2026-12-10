@@ -2,17 +2,15 @@
 
 Open roadmap stages ordered by blocker priority.
 
-1. **[OPEN] Stage 2 — Point-in-time 08:45 ET Pre-Market & London Session Snapshots**
-   - *Status:* Not started (blocked on designing a leak-free intraday snapshot extractor from retained minute bars / futures archives).
-   - *Why it matters:* Daily EOD bars of European indices (`^FTSE`, `^GDAXI`) close after 08:45 ET and would introduce lookahead bias for a pre-open US newsletter; extracting exact historical 08:45 ET snapshots (US pre-market `SPY`/`QQQ`, overnight futures, and London mid-session) enables fair Lean-verified testing of overnight-to-close and gap-fade probabilities.
-   - *Resumes when:* Intraday snapshot alignment spec and read-only loader for minute bars are designed and tested.
+1. **[DONE — Stage 2] Point-in-time `08:45 ET` Pre-Market Snapshots & 5-Day Regime Analogs**
+   - Implemented in `src/market_prob_lean/analogs.py` and `src/market_prob_lean/premarket.py`, verified by 16 unit/integration tests and audited on `2015–2026` daily / `2021–2026` minute datasets via Lean 4 (`docs/EMPIRICAL_FINDINGS.md`).
 
-2. **[OPEN] Stage 3 — Newsletter Integration (Gated on Lean-Verified Targets)**
-   - *Status:* Blocked on Stage 1 empirical audit evidence and Stage 2 intraday features.
-   - *Why it matters:* Only forecast targets that achieve `VERIFIED_EDGE_95` or `VERIFIED_EDGE_99` in out-of-sample Lean auditing should surface in an automated market briefing, alongside live confidence intervals and drift monitoring.
-   - *Resumes when:* Target selection policy and briefing export schema are finalized for verified targets.
+2. **[OPEN] Stage 3 — Newsletter Integration (Strictly Gated on `VERIFIED_EDGE_99` Targets)**
+   - *Status:* Unblocked empirically (`docs/EMPIRICAL_FINDINGS.md`); awaiting explicit integration decision for the parent briefing pipeline.
+   - *Scope:* Only surface Lean-verified outputs (`spy_abs_move_2pct_5d_nonoverlap`, `spy_down_tail_1pct` with `regime_analog_7d_recal`, `spy_o2c_abs_1pct_at_0845`, and `c2c` full-day conditioning at `08:45 ET`) alongside live `cal_e` drift alerts and explicit non-edge disclosures.
+   - *Resumes when:* Briefing schema and live data-source hookup (08:45 ET snapshot feed) are approved.
 
 3. **[OPEN] Stage 4 — GitHub Release Hygiene & CI Workflow**
    - *Status:* Blocked on Peter's decision to publish the repository to GitHub.
-   - *Why it matters:* Adding a GitHub Actions workflow (`lake build --wfail`, `lake env lean AxiomCheck.lean`, `pytest`, `ruff`) and a public sample CSV fixture keeps external CI reproducible without private market databases.
+   - *Why it matters:* Adding a GitHub Actions workflow (`lake build --wfail`, `lake env lean AxiomCheck.lean`, `pytest`, `ruff`) and a compact public sample CSV fixture keeps external CI reproducible without private market databases.
    - *Resumes when:* Public repository creation and CI setup are requested.

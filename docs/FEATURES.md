@@ -15,7 +15,12 @@ Provides `MarketPanel` alignment across `SPY`, `QQQ`, `IWM`, the 9 core US secto
 
 ## 3. Causal Previous-Day Features & Walk-Forward Audit (`src/market_prob_lean/`)
 
-- **`features.py`:** Computes 11 previous-day market state features (1d/5d SPY returns, QQQ/IWM relative strength, VIX level/change/term-structure ratio, core sector breadth and cross-sectional dispersion, 5d/20d SPY realized volatility) strictly from slices `[:t]`.
-- **`targets.py`:** Builds 1-day direction (`spy_up_1d`, `{sector}_up_1d`), volatility/tail (`spy_abs_move_1pct`, `spy_down_tail_1pct`), and strictly non-overlapping 5-day direction and sector-relative targets (`spy_up_5d_nonoverlap`, `{sector}_outperform_spy_5d`).
+- **`features.py` & `targets.py`:** Computes 11 previous-day market state features strictly from slices `[:t]` and evaluates 1-day direction, tail/volatility, and non-overlapping 5-day direction/sector-relative targets.
 - **`models.py`:** Implements expanding-window `ExpandingBaseRate`, Gaussian-kernel `AnalogKNNModel` with Beta-Binomial shrinkage toward the causal base rate, and L2-regularized `CausalLogisticModel`.
-- **`lean_bridge.py`, `pipeline.py`, `cli.py`:** Quantizes walk-forward probability streams to exact rationals, invokes `market-prob-verify` on every stream, and writes summary tables plus `audit_summary.md` and `audit_summary.json`.
+- **`analogs.py`:** Compresses the trailing 5 days into a 7-dim regime fingerprint (`build_regime_5d_matrix`), finds non-overlapping historical twins (`select_nonoverlap_analogs`), applies Beta-Binomial shrinkage plus strictly causal online EWMA residual recalibration (`RegimeAnalogModel`), and logs concrete top-$K$ historical analog matches (`explain_recent_windows`).
+- **`premarket.py`:** Extracts point-in-time `< 08:45:00 ET` pre-market snapshots from Hive-partitioned minute Parquets via DuckDB (`extract_premarket_from_parquet`), applies a causal overnight split detector (`causal_split_factor`), builds 13-dim scenario fingerprints (`7D 5d-regime + 6D pre-market` including `EWG`), and evaluates `c2c`, `0845 → close`, and `open → close` direction and volatility/tail targets.
+- **`lean_bridge.py`, `pipeline.py`, `cli.py`:** Quantizes every forecast stream to exact rationals, runs `market-prob-verify`, and emits Markdown + JSON reports (`audit`, `audit-analogs`, `extract-premarket`, `audit-premarket`).
+
+## 4. Documented Empirical Evidence (`docs/EMPIRICAL_FINDINGS.md`)
+
+Records both **disproved** (`NO_EDGE_PROVEN` on EOD direction, high-consensus directional analogs, and post-08:45 intraday continuation) and **Lean-verified** (`VERIFIED_EDGE_99` on 5d/1d volatility, 1d downside tail with online recalibration, and `c2c` / `o2c_abs_1pct` conditioned on `< 08:45 ET` snapshots) out-of-sample findings.
