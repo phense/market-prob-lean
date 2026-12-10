@@ -11,15 +11,16 @@ from market_prob_lean.data import MarketPanel
 from market_prob_lean.features import CORE_SECTORS, FeatureMatrix
 from market_prob_lean.models import clip_prob, expanding_base_rate
 
-REGIME_7D_NAMES: tuple[str, ...] = (
+REGIME_6D_NAMES: tuple[str, ...] = (
     "spy_ret_5d",
     "spy_ret_1d",
     "spy_rv_5d",
     "vix_level",
     "vix_chg_5d",
     "vix_term_ratio",
-    "sector_breadth_5d",
 )
+
+REGIME_7D_NAMES: tuple[str, ...] = REGIME_6D_NAMES + ("sector_breadth_5d",)
 
 MIN_REGIME_5D_BARS = 6
 
@@ -47,10 +48,15 @@ class AnalogWalkForwardResult:
     preds: np.ndarray
     baselines: np.ndarray
     details: tuple[AnalogStepDetail, ...]
+    final_bias_ema: float = 0.0
 
 
-def _compute_regime_5d_row(prefix_closes: dict[str, np.ndarray]) -> np.ndarray:
-    """Compute the 7-dim 5-day regime fingerprint strictly from slices `arr[:t]`."""
+def _compute_regime_5d_row(
+    prefix_closes: dict[str, np.ndarray],
+    *,
+    include_sectors: bool = True,
+) -> np.ndarray:
+    """Compute the 6-dim or 7-dim 5-day regime fingerprint strictly from slices `arr[:t]`."""
     spy = prefix_closes["SPY"]
     if len(spy) < MIN_REGIME_5D_BARS:
         raise ValueError(f"Need at least {MIN_REGIME_5D_BARS} bars, got {len(spy)}")
@@ -74,6 +80,10 @@ def _compute_regime_5d_row(prefix_closes: dict[str, np.ndarray]) -> np.ndarray:
     else:
         vix_term_ratio = 1.0
 
+    base_feats = [spy_ret_5d, spy_ret_1d, spy_rv_5d, vix_level, vix_chg_5d, vix_term_ratio]
+    if not include_sectors:
+        return np.array(base_feats, dtype=np.float64)
+
     sector_flags = []
     for sec in CORE_SECTORS:
         if sec in prefix_closes:
@@ -84,39 +94,57 @@ def _compute_regime_5d_row(prefix_closes: dict[str, np.ndarray]) -> np.ndarray:
         raise ValueError("At least one core sector ETF is required for sector_breadth_5d")
 
     sector_breadth_5d = float(np.mean(np.stack(sector_flags, axis=0)))
+    return np.array(base_feats + [sector_breadth_5d], dtype=np.float64)
 
-    return np.array(
-        [
-            spy_ret_5d,
-            spy_ret_1d,
-            spy_rv_5d,
-            vix_level,
-            vix_chg_5d,
-            vix_term_ratio,
-            sector_breadth_5d,
-        ],
-        dtype=np.float64,
+
+def build_regime_features(
+    panel: MarketPanel,
+    *,
+    include_sectors: bool | None = None,
+) -> FeatureMatrix:
+    """Build causal 6D or 7D 5-day regime fingerprints where row `t` uses strictly `< t`."""
+    use_sectors = (
+        all(sec in panel.closes for sec in CORE_SECTORS)
+        if include_sectors is None
+        else include_sectors
     )
-
-
-def build_regime_5d_matrix(panel: MarketPanel) -> FeatureMatrix:
-    """Build causal 7-dim 5-day regime fingerprints where row `t` uses strictly indices `< t`."""
+    feature_names = REGIME_7D_NAMES if use_sectors else REGIME_6D_NAMES
     n_dates = len(panel.dates)
-    n_feat = len(REGIME_7D_NAMES)
+    n_feat = len(feature_names)
     values = np.full((n_dates, n_feat), np.nan, dtype=np.float64)
     valid_mask = np.zeros(n_dates, dtype=bool)
 
     for t in range(MIN_REGIME_5D_BARS, n_dates):
         prefix_closes = {sym: arr[:t] for sym, arr in panel.closes.items()}
-        values[t] = _compute_regime_5d_row(prefix_closes)
+        values[t] = _compute_regime_5d_row(prefix_closes, include_sectors=use_sectors)
         valid_mask[t] = True
 
     return FeatureMatrix(
         dates=panel.dates,
-        feature_names=REGIME_7D_NAMES,
+        feature_names=feature_names,
         values=values,
         valid_mask=valid_mask,
     )
+
+
+def compute_live_regime_row(
+    panel: MarketPanel,
+    *,
+    include_sectors: bool | None = None,
+) -> tuple[np.ndarray, tuple[str, ...]]:
+    """Compute the latest regime vector using all completed bars through `panel.dates[-1]`."""
+    use_sectors = (
+        all(sec in panel.closes for sec in CORE_SECTORS)
+        if include_sectors is None
+        else include_sectors
+    )
+    feature_names = REGIME_7D_NAMES if use_sectors else REGIME_6D_NAMES
+    return _compute_regime_5d_row(panel.closes, include_sectors=use_sectors), feature_names
+
+
+def build_regime_5d_matrix(panel: MarketPanel) -> FeatureMatrix:
+    """Build causal 7-dim 5-day regime fingerprints where row `t` uses strictly indices `< t`."""
+    return build_regime_features(panel, include_sectors=True)
 
 
 def select_nonoverlap_analogs(
@@ -283,11 +311,19 @@ class RegimeAnalogModel:
                 )
             )
 
+        if self.online_recal and pending_realizations:
+            n_total = len(dates)
+            for realize_t, p_prev, y_prev in pending_realizations:
+                if realize_t < n_total:
+                    residual = y_prev - p_prev
+                    bias_ema = (1.0 - self.recal_alpha) * bias_ema + self.recal_alpha * residual
+
         return AnalogWalkForwardResult(
             positions=tuple(positions),
             preds=np.array(preds, dtype=np.float64),
             baselines=np.array(baselines, dtype=np.float64),
             details=tuple(details),
+            final_bias_ema=float(bias_ema),
         )
 
     def predict_walk_forward(

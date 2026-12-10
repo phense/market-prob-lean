@@ -57,6 +57,7 @@ market-prob-lean/
 │   ├── models.py                    # Expanding base rate, Analog k-NN, L2 Logistic
 │   ├── analogs.py                   # 7D 5-day regime analogs + causal online recalibration
 │   ├── premarket.py                 # Strict < 08:45 ET DuckDB minute extractor & split guard
+│   ├── live.py                      # Live daily Lean-gated regime analog predictor
 │   ├── lean_bridge.py               # Exact rational TSV serializer + Lean subprocess runner
 │   ├── pipeline.py                  # EOD, analog, and pre-market audit runners + reports
 │   └── cli.py                       # `mpl` CLI
@@ -112,6 +113,14 @@ uv run mpl audit-analogs --data-source postgres --out-dir reports/analog-audit
 uv run mpl extract-premarket --parquet-dir path/to/minute_parquet --out-csv data/cache/premarket_0845.csv
 uv run mpl audit-premarket --data-source postgres --premarket-csv data/cache/premarket_0845.csv --targets all --out-dir reports/premarket-audit
 ```
+
+**Live Daily Lean-Gated Prediction:**
+
+```bash
+uv run mpl predict-daily --data-source auto --cutoff-date 2026-12-10 --json
+```
+
+Evaluates the full causal walk-forward history through `market-prob-verify` on every call and automatically sets `publishable: false` if any target fails the `VERIFIED_EDGE_99` / `VERIFIED_EDGE_95` calibration or skill gates.
 
 ---
 

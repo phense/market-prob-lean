@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 from market_prob_lean.lean_bridge import default_lean_dir, verify_with_lean
+from market_prob_lean.live import load_live_panel, predict_daily_verified
 from market_prob_lean.pipeline import (
     AnalogAuditConfig,
     AuditConfig,
@@ -137,6 +138,22 @@ def build_parser() -> argparse.ArgumentParser:
     p_pre.add_argument("--lean-dir", type=Path, default=default_lean_dir())
     p_pre.add_argument("--out-dir", type=Path, default=Path("reports/premarket-audit"))
 
+    p_live = sub.add_parser(
+        "predict-daily",
+        help="Run Lean-4-verified live daily 5-day regime analog risk probabilities.",
+    )
+    p_live.add_argument(
+        "--data-source",
+        choices=["auto", "yfinance", "postgres", "csv"],
+        default="auto",
+    )
+    p_live.add_argument("--csv-dir", type=Path, default=None)
+    p_live.add_argument("--pg-dsn", type=str, default=None)
+    p_live.add_argument("--cutoff-date", type=str, default=None)
+    p_live.add_argument("--lean-dir", type=Path, default=default_lean_dir())
+    p_live.add_argument("--output", type=Path, default=None)
+    p_live.add_argument("--json", action="store_true", help="Print JSON payload to stdout.")
+
     return parser
 
 
@@ -231,6 +248,43 @@ def main(argv: list[str] | None = None) -> int:
         )
         print(_format_table(summary["results"]))
         print(f"\nWrote reports to {args.out_dir}/premarket_audit_summary.{{md,json}}")
+        return 0
+
+    if args.command == "predict-daily":
+        panel = load_live_panel(
+            args.data_source,
+            cutoff_date=args.cutoff_date,
+            pg_dsn=args.pg_dsn,
+            csv_dir=args.csv_dir,
+        )
+        payload = predict_daily_verified(
+            panel,
+            cutoff_date=args.cutoff_date,
+            lean_dir=args.lean_dir,
+        )
+        text = json.dumps(payload, indent=2, allow_nan=False) + "\n"
+        if args.output is not None:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(text, encoding="utf-8")
+        if args.json:
+            print(text, end="")
+        else:
+            print(
+                f"As of {payload['as_of']} | Source {payload['data_source']} "
+                f"({payload['feature_dim']}D regime, {payload['history_bars']} bars)"
+            )
+            for tgt in payload["targets"]:
+                la = tgt["lean_audit"]
+                prob_s = (
+                    f"{tgt['live_prob'] * 100:.1f}%"
+                    if tgt["publishable"]
+                    else f"ABSTAIN ({tgt['abstain_reason']})"
+                )
+                print(
+                    f"- {tgt['name']}: {prob_s} (base {tgt['base_rate'] * 100:.1f}%, "
+                    f"matches={tgt['match_count']}, verdict={la['verdict']}, "
+                    f"SkillE={la['skill_e_max']:.2f}, CalE={la['cal_e_max']:.2f})"
+                )
         return 0
 
     return 2
