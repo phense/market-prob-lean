@@ -1,0 +1,15 @@
+name = "MarketProbLean"
+defaultTargets = ["MarketProbLean", "market-prob-verify"]
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+warn.sorry = true
+warningAsError = true
+
+[[lean_lib]]
+name = "MarketProbLean"
+
+[[lean_exe]]
+name = "market-prob-verify"
+root = "Main"
