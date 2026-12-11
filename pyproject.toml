@@ -4,6 +4,25 @@ version = "0.1.0"
 description = "Lean 4 formally verified calibration and anytime-valid edge auditing for probabilistic market forecasts"
 readme = "README.md"
 license = { text = "MIT" }
+authors = [{ name = "Peter Hense" }]
+keywords = [
+    "lean4",
+    "formal-verification",
+    "finance",
+    "calibration",
+    "e-values",
+    "forecasting",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Office/Business :: Financial",
+]
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.0",
@@ -11,6 +30,11 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "scipy>=1.13",
 ]
+
+[project.urls]
+Homepage = "https://github.com/phense/market-prob-lean"
+Repository = "https://github.com/phense/market-prob-lean"
+Issues = "https://github.com/phense/market-prob-lean/issues"
 
 [project.optional-dependencies]
 yfinance = ["yfinance>=0.2"]

@@ -13,11 +13,12 @@ Standalone Lean 4 formal forecast-verification library and Python walk-forward e
 ## Procedure Map
 
 - **Build Lean 4 library & verifier:** `PATH="$HOME/.elan/bin:$PATH" bash -c 'cd lean && lake build --wfail'`
-- **Verify Lean self-test:** `./lean/.lake/build/bin/market-prob-verify --self-test`
+- **Verify Lean self-test & axioms:** `./lean/.lake/build/bin/market-prob-verify --self-test` and `PATH="$HOME/.elan/bin:$PATH" bash -c 'cd lean && lake env lean AxiomCheck.lean'`
 - **Sync Python env:** `uv sync --extra dev`
-- **Run tests & lint:** `uv run pytest -v` and `uv run ruff check src tests`
-- **Run empirical audits:**
-  - Daily EOD: `uv run mpl audit --data-source postgres --targets all --out-dir reports/initial-audit`
-  - 5-day regime analogs: `uv run mpl audit-analogs --data-source postgres --out-dir reports/analog-audit`
-  - Pre-market (`< 08:45 ET`): `uv run mpl audit-premarket --data-source postgres --premarket-csv data/cache/premarket_0845.csv --targets all --out-dir reports/premarket-audit`
-- **Project docs:** `README.md`, `docs/FEATURES.md`, `docs/EMPIRICAL_FINDINGS.md`, `BACKLOG.md`
+- **Run tests & lint:** `uv run pytest -v` and `uv run ruff check src tests scripts`
+- **Run empirical audits (offline CSV default; optional `--data-source yfinance` or read-only `postgres` via `MARKET_DATA_DSN`):**
+  - Daily EOD (reproducible demo): `uv run mpl audit --data-source csv --csv-dir examples/sample_csv --targets core --min-train-1d 120 --min-train-5d 25 --out-dir reports/demo-audit`
+  - 5-day regime analogs: `uv run mpl audit-analogs --data-source csv --csv-dir examples/sample_csv --min-sim 0.70 --min-matches 10 --min-train-1d 120 --min-train-5d 25 --out-dir reports/demo-analogs`
+  - Pre-market (`< 08:45 ET`, optional minute Parquet + PostgreSQL/CSV): `uv run mpl audit-premarket --data-source postgres --premarket-csv data/cache/premarket_0845.csv --targets all --out-dir reports/premarket-audit`
+- **Regenerate demo fixtures:** `uv run python scripts/generate_demo_data.py`
+- **Project docs:** `README.md`, `examples/README.md`, `docs/FEATURES.md`, `docs/EMPIRICAL_FINDINGS.md`, `BACKLOG.md`

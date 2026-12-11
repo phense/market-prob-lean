@@ -10,9 +10,8 @@ Open roadmap stages ordered by blocker priority.
 
 3. **[OPEN] Stage 3b — Live `< 08:45 ET` Pre-Market Quote Integration**
    - *Status:* Unblocked empirically (`docs/EMPIRICAL_FINDINGS.md`: `c2c` gap conditioning & `|O→C| > 1%` volatility); awaits a reliable live `< 08:45 ET` quote feed for `SPY`, `QQQ`, `IWM`, `XLK`, `XLF`, `XLE`, `EWG`.
-   - *Resumes when:* A live pre-market quote provider is connected to the daily pre-stage pipeline.
+   - *Resumes when:* A live pre-market quote provider is connected to a daily quote ingestion pipeline.
 
-4. **[OPEN] Stage 4 — GitHub Release Hygiene & CI Workflow**
-   - *Status:* Blocked on Peter's decision to publish the repository to GitHub.
-   - *Why it matters:* Adding a GitHub Actions workflow (`lake build --wfail`, `lake env lean AxiomCheck.lean`, `pytest`, `ruff`) and a compact public sample CSV fixture keeps external CI reproducible without private market databases.
-   - *Resumes when:* Public repository creation and CI setup are requested.
+4. **[DONE — Stage 4] GitHub Release Hygiene, End-to-End Audit Proofs & CI Workflow**
+   - Implemented end-to-end `runAudit` / `classifyVerdict` soundness theorems in `lean/MarketProbLean/Audit.lean` (`runAudit_verified_edge_95_sound`, `runAudit_verified_edge_99_sound`, `runAudit_miscalibration_alarm_sound`) verified in `lean/AxiomCheck.lean`.
+   - Added deterministic public demo datasets (`examples/tsv/*.tsv`, `examples/sample_csv/*.csv`, `scripts/generate_demo_data.py`, `tests/test_examples.py`), data-backed empirical SVG charts (`docs/images/`), GitHub Actions CI (`.github/workflows/ci.yml`), MIT metadata, and trust-boundary documentation.

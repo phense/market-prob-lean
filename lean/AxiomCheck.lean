@@ -6,3 +6,6 @@ import MarketProbLean
 #print axioms MarketProbLean.floored_mixture_ville_inequality
 #print axioms MarketProbLean.skill_mixture_ville_inequality
 #print axioms MarketProbLean.calibration_mixture_ville_inequality
+#print axioms MarketProbLean.runAudit_verified_edge_95_sound
+#print axioms MarketProbLean.runAudit_verified_edge_99_sound
+#print axioms MarketProbLean.runAudit_miscalibration_alarm_sound

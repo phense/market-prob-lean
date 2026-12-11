@@ -7,7 +7,7 @@ Pure Lean `v4.36.0` library with zero Mathlib dependencies (`warn.sorry = true`,
 - **`Basic.lean`:** Defines bounded rational probabilities `Prob` in `[0, 1]`, `ForecastRecord`, the `CausalForecaster` interface with `causal_prefix_invariance` and `causal_future_invariant`, and conservative rational flooring `floorToScale` with proved monotonicity/nonnegativity lemmas (`floorToScale_le`, `floorToScale_nonneg`).
 - **`Brier.lean`:** Implements Brier loss, expected Brier loss, Murphy quadratic decomposition (`expectedBrier_eq_variance_add_sq`), strict propriety (`brier_strictly_proper`), and finite-sample Brier Skill Score aggregation.
 - **`EProcess.lean`:** Defines history-dependent finite-horizon probability trees (`ProbTree`), bounded Brier-skill and calibration betting multipliers (`skillFactor`, `calFactor`), single-process Ville inequality (`ville_inequality`), and floored convex-mixture Ville inequalities (`floored_mixture_ville_inequality`, `skill_mixture_ville_inequality`, `calibration_mixture_ville_inequality`).
-- **`Audit.lean` & `Main.lean`:** Executable `market-prob-verify` binary validating strictly increasing ISO dates and bounded rational TSV inputs, executing the exact theorem-backed floored mixture wealth updates at scale `10^9`, computing 10-bin ECE, and emitting JSON verdicts.
+- **`Audit.lean` & `Main.lean`:** Executable `market-prob-verify` binary validating strictly increasing ISO dates and bounded rational TSV inputs, executing the exact theorem-backed floored mixture wealth updates at scale `10^9`, computing 10-bin ECE, and emitting JSON verdicts. Includes end-to-end soundness theorems directly over `runAudit` and `classifyVerdict` (`runAudit_verified_edge_95_sound`, `runAudit_verified_edge_99_sound`, `runAudit_miscalibration_alarm_sound`), audited in `AxiomCheck.lean`.
 
 ## 2. Source-Coherent Market Data Loaders (`src/market_prob_lean/data.py`)
 
@@ -25,3 +25,9 @@ Provides `MarketPanel` alignment across `SPY`, `QQQ`, `IWM`, the 9 core US secto
 ## 4. Documented Empirical Evidence (`docs/EMPIRICAL_FINDINGS.md`)
 
 Records both **disproved** (`NO_EDGE_PROVEN` on EOD direction, high-consensus directional analogs, and post-08:45 intraday continuation) and **Lean-verified** (`VERIFIED_EDGE_99` on 5d/1d volatility, 1d downside tail with online recalibration, and `c2c` / `o2c_abs_1pct` conditioned on `< 08:45 ET` snapshots) out-of-sample findings.
+
+## 5. Reproducible Demo Datasets, Charts & CI (`examples/`, `docs/images/`, `.github/workflows/ci.yml`)
+
+- **`examples/` & `scripts/generate_demo_data.py`:** Self-contained 100-session Lean TSV streams (`verified_edge.tsv`, `coin_flip_no_edge.tsv`, `miscalibrated.tsv`) plus a deterministic 420-session 14-symbol synthetic CSV panel (`examples/sample_csv/`), verified by `tests/test_examples.py`.
+- **`docs/images/` & `scripts/generate_charts.py`:** Publication-quality SVG visualizations of Lean 4 anytime-valid skill/calibration E-process trajectories and out-of-sample reliability vs. high-consensus selection bias.
+- **`.github/workflows/ci.yml`:** GitHub Actions pipeline executing `lake build --wfail`, `--self-test`, `AxiomCheck.lean` (`no sorryAx`, standard axioms only), example TSV verdict checks, `ruff check src tests scripts`, `pytest -v`, and the offline `examples/sample_csv` audit.

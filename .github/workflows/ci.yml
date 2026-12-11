@@ -1,0 +1,119 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Cache Lean toolchain and build
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake/build
+          key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
+
+      - name: Install elan
+        run: |
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl https://elan.lean-lang.org/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 library and verifier (--wfail)
+        run: |
+          cd lean
+          lake build --wfail
+
+      - name: Run Lean verifier self-test
+        run: ./lean/.lake/build/bin/market-prob-verify --self-test
+
+      - name: Audit Lean axioms (no sorryAx, standard axioms only)
+        run: |
+          cd lean
+          OUT="$(lake env lean AxiomCheck.lean)"
+          echo "$OUT"
+          python3 - "$OUT" <<'PY'
+          import sys
+
+          out = sys.argv[1]
+          expected_theorems = [
+              "MarketProbLean.causal_prefix_invariance",
+              "MarketProbLean.brier_strictly_proper",
+              "MarketProbLean.ville_inequality",
+              "MarketProbLean.floored_mixture_ville_inequality",
+              "MarketProbLean.skill_mixture_ville_inequality",
+              "MarketProbLean.calibration_mixture_ville_inequality",
+              "MarketProbLean.runAudit_verified_edge_95_sound",
+              "MarketProbLean.runAudit_verified_edge_99_sound",
+              "MarketProbLean.runAudit_miscalibration_alarm_sound",
+          ]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          if "sorryAx" in out:
+              raise SystemExit("ERROR: sorryAx detected in AxiomCheck output")
+          found = {}
+          for line in out.splitlines():
+              line = line.strip()
+              if " depends on axioms: " in line:
+                  head, tail = line.split(" depends on axioms: ", 1)
+                  name = head.strip("'").strip()
+                  axioms = {a.strip() for a in tail.strip("[]").split(",") if a.strip()}
+                  found[name] = axioms
+          for thm in expected_theorems:
+              if thm not in found:
+                  raise SystemExit(f"ERROR: missing theorem in AxiomCheck output: {thm}")
+              unexpected = found[thm] - allowed
+              if unexpected:
+                  raise SystemExit(f"ERROR: {thm} uses unexpected axioms: {unexpected}")
+          print(f"Verified {len(expected_theorems)} theorems use only standard axioms.")
+          PY
+
+      - name: Verify example TSV verdicts with Lean binary
+        run: |
+          python3 - <<'PY'
+          import json
+          import subprocess
+
+          expected = {
+              "examples/tsv/verified_edge.tsv": "VERIFIED_EDGE_99",
+              "examples/tsv/coin_flip_no_edge.tsv": "NO_EDGE_PROVEN",
+              "examples/tsv/miscalibrated.tsv": "MISCALIBRATED_NO_EDGE",
+          }
+          for path, verdict in expected.items():
+              out = subprocess.check_output(
+                  ["./lean/.lake/build/bin/market-prob-verify", path],
+                  text=True,
+              )
+              data = json.loads(out)
+              assert data["verdict"] == verdict, f"{path}: got {data['verdict']}, expected {verdict}"
+              print(f"{path}: {data['verdict']} (n={data['n']})")
+          PY
+
+      - name: Set up uv and Python environment
+        uses: astral-sh/setup-uv@v6
+
+      - name: Install Python dependencies
+        run: uv sync --extra dev
+
+      - name: Lint Python sources, tests, and scripts
+        run: uv run ruff check src tests scripts
+
+      - name: Run pytest suite
+        run: uv run pytest -v
+
+      - name: Run end-to-end demo CSV audit
+        run: |
+          uv run mpl audit \
+            --data-source csv \
+            --csv-dir examples/sample_csv \
+            --targets core \
+            --min-train-1d 120 \
+            --min-train-5d 25 \
+            --out-dir /tmp/ci-demo-audit

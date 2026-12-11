@@ -67,6 +67,8 @@ Every 1-day directional target (`spy_up_1d` and all 9 `{sec}_up_1d`) and every n
 
 *Key improvement:* Causal online recalibration reduces `cal_e_max` on `spy_abs_move_1pct` from `2.42e6` to `68.63` (ECE `0.0102`) and brings `spy_down_tail_1pct` cleanly under `cal_e_max < 20` (**`VERIFIED_EDGE_99`**).
 
+![Lean 4 Anytime-Valid E-Process Trajectories](images/eprocess_trajectories.svg)
+
 ### Selective High-Consensus Analogs (`cos ≥ 0.80`, `≥ 15` matches, consensus `≥ 75%` or `≤ 25%`)
 
 | Target | N | Claimed Analog Rate | Realized OOS Rate | BSS | Skill E-max | Cal E-max | Lean Verdict |
@@ -77,6 +79,8 @@ Every 1-day directional target (`spy_up_1d` and all 9 `{sec}_up_1d`) and every n
 | `spy_abs_move_2pct_5d_nonoverlap` | 237 | 88.7% | **88.6%** | +0.1133 | 3.58 | 2.28 | `NO_EDGE_PROVEN` |
 
 *Interpretation:* Filtering for extreme directional consensus (`≥ 75%`) in historical analogs suffers strong **selection / regression-to-the-mean** bias on direction (`79.6% → 60.1%` realized), whereas volatility consensus (`90.1% → 90.5%`, `88.7% → 88.6%`) remains well-aligned with reality.
+
+![Out-of-Sample Reliability & High-Consensus Selection Bias](images/calibration_reliability.svg)
 
 ---
 

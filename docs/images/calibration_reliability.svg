@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 475" width="1100" height="475" role="img" aria-label="Out-of-Sample Calibration &amp; High-Consensus Analog Selection Bias">
+<style>
+  text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+  .subtitle { font-size: 12px; fill: #475569; }
+  .panel-title { font-size: 13.5px; font-weight: 700; fill: #0f172a; }
+  .axis { font-size: 11px; fill: #475569; }
+  .axis-title { font-size: 11.5px; font-weight: 600; fill: #334155; }
+  .legend { font-size: 11.5px; font-weight: 500; fill: #1e293b; }
+  .annot { font-size: 10.5px; font-weight: 600; }
+</style>
+<rect width="1100" height="475" rx="10" fill="#ffffff" stroke="#d0d7de" stroke-width="1"/>
+<text x="28" y="32" class="title">Out-of-Sample Reliability &amp; High-Consensus Selection Bias (2016–2026)</text>
+<text x="28" y="50" class="subtitle">Volatility probabilities track realized frequencies along the diagonal; directional calls revert toward ~55–60% base rates.</text>
+<text x="70.0" y="78" class="panel-title">A. Out-of-Sample Reliability Diagram (Populated 10% Bins, n ≥ 10)</text>
+<rect x="70.0" y="92.0" width="430.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<line x1="70.0" y1="347.0" x2="500.0" y2="347.0" stroke="#e2e8f0"/>
+<line x1="70.0" y1="92.0" x2="70.0" y2="347.0" stroke="#e2e8f0"/>
+<text x="62.0" y="351.0" text-anchor="end" class="axis">0%</text>
+<text x="70.0" y="364.0" text-anchor="middle" class="axis">0%</text>
+<line x1="70.0" y1="290.3" x2="500.0" y2="290.3" stroke="#e2e8f0"/>
+<line x1="165.6" y1="92.0" x2="165.6" y2="347.0" stroke="#e2e8f0"/>
+<text x="62.0" y="294.3" text-anchor="end" class="axis">20%</text>
+<text x="165.6" y="364.0" text-anchor="middle" class="axis">20%</text>
+<line x1="70.0" y1="233.7" x2="500.0" y2="233.7" stroke="#e2e8f0"/>
+<line x1="261.1" y1="92.0" x2="261.1" y2="347.0" stroke="#e2e8f0"/>
+<text x="62.0" y="237.7" text-anchor="end" class="axis">40%</text>
+<text x="261.1" y="364.0" text-anchor="middle" class="axis">40%</text>
+<line x1="70.0" y1="177.0" x2="500.0" y2="177.0" stroke="#e2e8f0"/>
+<line x1="356.7" y1="92.0" x2="356.7" y2="347.0" stroke="#e2e8f0"/>
+<text x="62.0" y="181.0" text-anchor="end" class="axis">60%</text>
+<text x="356.7" y="364.0" text-anchor="middle" class="axis">60%</text>
+<line x1="70.0" y1="120.3" x2="500.0" y2="120.3" stroke="#e2e8f0"/>
+<line x1="452.2" y1="92.0" x2="452.2" y2="347.0" stroke="#e2e8f0"/>
+<text x="62.0" y="124.3" text-anchor="end" class="axis">80%</text>
+<text x="452.2" y="364.0" text-anchor="middle" class="axis">80%</text>
+<text x="285.0" y="382.0" text-anchor="middle" class="axis-title">Mean Predicted Probability</text>
+<text x="26.0" y="219.5" text-anchor="middle" class="axis-title" transform="rotate(-90 26.0 219.5)">Realized Outcome Frequency</text>
+<line x1="70.0" y1="347.0" x2="476.1" y2="106.2" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="394.9" y="134.5" class="annot" fill="#64748b">Perfect</text>
+<polyline fill="none" stroke="#0284c7" stroke-width="2.3" points="98.1,332.8 140.5,310.0 187.9,254.9 235.6,263.5 285.3,215.3 324.9,182.3 378.3,148.7"/>
+<circle cx="98.1" cy="332.8" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="140.5" cy="310.0" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="187.9" cy="254.9" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="235.6" cy="263.5" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="285.3" cy="215.3" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="324.9" cy="182.3" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="378.3" cy="148.7" r="3.8" fill="#0284c7" stroke="#ffffff" stroke-width="1.2"/>
+<line x1="70.0" y1="401.0" x2="88.0" y2="401.0" stroke="#0284c7" stroke-width="2.4"/>
+<text x="93.0" y="405.0" class="legend">|SPY 5d| &gt; 2% (recal, ECE 0.033)</text>
+<polyline fill="none" stroke="#16a34a" stroke-width="2.3" points="91.4,331.5 139.8,304.3 184.1,294.3 230.3,258.0"/>
+<circle cx="91.4" cy="331.5" r="3.8" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="139.8" cy="304.3" r="3.8" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="184.1" cy="294.3" r="3.8" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="230.3" cy="258.0" r="3.8" fill="#16a34a" stroke="#ffffff" stroke-width="1.2"/>
+<line x1="70.0" y1="420.0" x2="88.0" y2="420.0" stroke="#16a34a" stroke-width="2.4"/>
+<text x="93.0" y="424.0" class="legend">SPY 1d &lt; -1% (recal, ECE 0.015)</text>
+<polyline fill="none" stroke="#dc2626" stroke-width="2.3" stroke-dasharray="5 4" points="246.0,199.8 287.6,188.4 332.3,191.8 376.7,191.6 421.6,180.4 462.4,185.1"/>
+<circle cx="246.0" cy="199.8" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="287.6" cy="188.4" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="332.3" cy="191.8" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="376.7" cy="191.6" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="421.6" cy="180.4" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<circle cx="462.4" cy="185.1" r="3.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.2"/>
+<line x1="70.0" y1="439.0" x2="88.0" y2="439.0" stroke="#dc2626" stroke-width="2.4" stroke-dasharray="5 4"/>
+<text x="93.0" y="443.0" class="legend">SPY 1d Up (raw, ECE 0.074 — flat)</text>
+<text x="584.0" y="78" class="panel-title">B. High-Consensus (≥ 75%) 5-Day Analogs: Claimed vs. Realized OOS</text>
+<rect x="584.0" y="92.0" width="480.0" height="255.0" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+<line x1="584.0" y1="347.0" x2="1064.0" y2="347.0" stroke="#e2e8f0"/>
+<text x="576.0" y="351.0" text-anchor="end" class="axis">0%</text>
+<line x1="584.0" y1="296.0" x2="1064.0" y2="296.0" stroke="#e2e8f0"/>
+<text x="576.0" y="300.0" text-anchor="end" class="axis">20%</text>
+<line x1="584.0" y1="245.0" x2="1064.0" y2="245.0" stroke="#e2e8f0"/>
+<text x="576.0" y="249.0" text-anchor="end" class="axis">40%</text>
+<line x1="584.0" y1="194.0" x2="1064.0" y2="194.0" stroke="#e2e8f0"/>
+<text x="576.0" y="198.0" text-anchor="end" class="axis">60%</text>
+<line x1="584.0" y1="143.0" x2="1064.0" y2="143.0" stroke="#e2e8f0"/>
+<text x="576.0" y="147.0" text-anchor="end" class="axis">80%</text>
+<line x1="584.0" y1="92.0" x2="1064.0" y2="92.0" stroke="#e2e8f0"/>
+<text x="576.0" y="96.0" text-anchor="end" class="axis">100%</text>
+<rect x="606.0" y="144.1" width="34.0" height="202.9" rx="3" fill="#94a3b8"/>
+<text x="623.0" y="138.1" text-anchor="middle" class="annot" fill="#475569">79.6%</text>
+<rect x="648.0" y="193.7" width="34.0" height="153.3" rx="3" fill="#dc2626"/>
+<text x="665.0" y="187.7" text-anchor="middle" class="annot" fill="#dc2626">60.1%</text>
+<text x="644.0" y="365.0" text-anchor="middle" class="axis">1d Direction</text>
+<text x="644.0" y="379.0" text-anchor="middle" class="subtitle">(n=148)</text>
+<rect x="726.0" y="147.8" width="34.0" height="199.2" rx="3" fill="#94a3b8"/>
+<text x="743.0" y="141.8" text-anchor="middle" class="annot" fill="#475569">78.1%</text>
+<rect x="768.0" y="167.0" width="34.0" height="180.0" rx="3" fill="#dc2626"/>
+<text x="785.0" y="161.0" text-anchor="middle" class="annot" fill="#dc2626">70.6%</text>
+<text x="764.0" y="365.0" text-anchor="middle" class="axis">5d Direction</text>
+<text x="764.0" y="379.0" text-anchor="middle" class="subtitle">(n=34)</text>
+<rect x="846.0" y="120.9" width="34.0" height="226.1" rx="3" fill="#94a3b8"/>
+<text x="863.0" y="114.9" text-anchor="middle" class="annot" fill="#475569">88.7%</text>
+<rect x="888.0" y="121.1" width="34.0" height="225.9" rx="3" fill="#16a34a"/>
+<text x="905.0" y="115.1" text-anchor="middle" class="annot" fill="#16a34a">88.6%</text>
+<text x="884.0" y="365.0" text-anchor="middle" class="axis">5d Volatility</text>
+<text x="884.0" y="379.0" text-anchor="middle" class="subtitle">(n=237)</text>
+<rect x="966.0" y="117.4" width="34.0" height="229.6" rx="3" fill="#94a3b8"/>
+<text x="983.0" y="111.4" text-anchor="middle" class="annot" fill="#475569">90.1%</text>
+<rect x="1008.0" y="116.3" width="34.0" height="230.7" rx="3" fill="#16a34a"/>
+<text x="1025.0" y="110.3" text-anchor="middle" class="annot" fill="#16a34a">90.5%</text>
+<text x="1004.0" y="365.0" text-anchor="middle" class="axis">1d Volatility</text>
+<text x="1004.0" y="379.0" text-anchor="middle" class="subtitle">(n=1218)</text>
+<rect x="584.0" y="395.0" width="12" height="12" rx="2" fill="#94a3b8"/>
+<text x="602.0" y="405.0" class="legend">Claimed Analog Consensus Rate (≥75% match filter)</text>
+<rect x="584.0" y="414.0" width="12" height="12" rx="2" fill="#dc2626"/>
+<text x="602.0" y="424.0" class="legend">Realized OOS Rate — Direction (reverts toward base rate)</text>
+<rect x="584.0" y="433.0" width="12" height="12" rx="2" fill="#16a34a"/>
+<text x="602.0" y="443.0" class="legend">Realized OOS Rate — Volatility (holds out-of-sample)</text>
+</svg>
